@@ -1,24 +1,24 @@
-item_id,item_name,category,unit,price_inr,stock_qty,low_stock_threshold,typical_evening_demand,notes
-1,Mother Dairy Full Cream Milk,Dairy,500ml,34,14,5,12,Usually sells out by 8 PM
-2,Amul Gold Milk,Dairy,500ml,34,6,4,8,Fast moving in evening
-3,Britannia Bread,Bakery,1 pack,45,7,3,5,Regular commuter item
-4,Brown Bread,Bakery,1 pack,55,2,3,4,Low stock alert
-5,Maggi Noodles,Snacks,1 pack,14,22,8,10,High repeat demand
-6,Tata Salt,Staples,1 kg,28,18,5,4,Always steady
-7,Aashirvaad Atta,Staples,5 kg,245,4,2,3,Heavy item - confirm before packing
-8,Fortune Sunflower Oil,Staples,1 L,148,9,3,3,Steady demand
-9,Amul Butter,Dairy,100g,60,11,4,6,Evening snack pairing
-10,Mother Dairy Curd,Dairy,400g,35,3,4,7,Often out of stock after 7:30 PM
-11,Farm Eggs,Dairy,6 pcs,48,0,4,9,Out of stock - restock morning
-12,Parle-G Biscuit,Snacks,1 pack,10,35,10,12,High volume
-13,Britannia Good Day,Snacks,1 pack,30,16,5,6,Regular pickup
-14,Red Label Tea,Beverages,250g,140,8,3,3,Morning-remembered item
-15,Bru Instant Coffee,Beverages,50g,115,5,2,2,Small jar
-16,Surf Excel Easy Wash,Home Care,500g,75,10,3,3,Often added last minute
-17,Vim Dishwash Bar,Home Care,1 bar,20,19,5,5,Steady
-18,Colgate Toothpaste,Personal Care,100g,68,9,3,2,Frequently forgotten
-19,Dettol Handwash,Personal Care,200ml,99,4,2,2,Steady
-20,Chawal (Basmati Rice),Staples,1 kg,95,15,5,6,Everyday staple
-21,Toor Dal (Pulses),Staples,1 kg,160,10,4,5,Steady evening demand
-22,Mustard Oil,Staples,1 L,165,8,3,4,Popular kitchen staple
-23,Hair Oil,Personal Care,200ml,110,6,2,2,Frequently forgotten
+# Research & Design Notes: Ayush General Store – Evening Pickup Order Helper
+
+## 1. Problem Statement
+**Ayush General Store** is a local neighborhood kirana shop that gets busy during the evening rush (**7:00 PM – 8:30 PM**). Office-going customers like **Ashwani** often remember what groceries they need in the morning, but by evening they either forget items or arrive at the shop only to find that key staples (like milk, bread, eggs, or curd) are out of stock.
+
+The goal is to build a lightweight, dependency-free **Java (JDK 11+) CLI tool** (`PickupOrderHelper.java`) that lets the shopkeeper:
+1. Check a customer's pickup list against a local `data.csv` inventory snapshot.
+2. Flag `AVAILABLE`, `LOW_STOCK`, `PARTIAL`, `OUT_OF_STOCK`, and `MISSING` items.
+3. Calculate the exact pickup bill in INR (`Rs.`).
+4. Generate a ready-to-copy **WhatsApp acknowledgement message** with the customer's name, pickup time, available items, unavailable items, and total bill.
+
+## 2. Design Decisions & Trade-offs
+- **CLI instead of Web/Mobile App:** The shopkeeper needs speed during peak hours without logging into a dashboard or maintaining a server. A local terminal tool runs in seconds.
+- **CSV (`data.csv`) instead of a Database:** A 23-item CSV catalog is easy to open, edit, and verify in any text editor or spreadsheet without installing SQL.
+- **Exact Name Matching instead of Fuzzy Search:** Strict matching prevents accidentally packing the wrong brand or packet size (e.g., packing the wrong milk brand).
+- **No Online Payments or *Udhaar* Tracking:** Customers already pay in person at pickup, so keeping billing as a simple pickup estimate avoids unnecessary complexity.
+- **Standard JDK Libraries Only:** Uses `BufferedReader`, `LinkedHashMap`, `BigDecimal`, and `Scanner` so the tool compiles and runs anywhere with `javac PickupOrderHelper.java && java PickupOrderHelper`.
+
+## 3. Target Console & WhatsApp Output
+When checking a sample 5-item order (e.g., Ashwani for 7:30 PM pickup), the tool produces:
+- Item-by-item stock status (`AVAILABLE`, `OUT OF STOCK`, remaining shelf count)
+- Estimated total in INR (`Rs.`)
+- Low-stock shopkeeper alerts (e.g., Mother Dairy Curd running low)
+- A copy-ready WhatsApp confirmation message for the customer
